@@ -32,10 +32,4 @@ export default tseslint.config(
             'prettier/prettier': ['error', { endOfLine: 'auto' }],
         },
     },
-    {
-        extends: [
-            'plugin:@typescript-eslint/recommended',
-            'prettier',
-        ],
-    },
 );
