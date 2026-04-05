@@ -1,0 +1,72 @@
+# CI: push / PR в main · Деплой: push в main на OCI VM (Docker Compose по SSH).
+name: CI and OCI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: '0:ci-placeholder'
+      TELEGRAM_SKIP_LAUNCH: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: E2E tests
+        run: pnpm run test:e2e
+
+      - name: Docker image build
+        run: docker build -t toxic-colleague-bot:ci .
+
+  deploy-oci:
+    name: Deploy to Oracle Cloud (Docker)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: SSH — git + docker compose
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.OCI_SSH_HOST }}
+          username: ${{ secrets.OCI_SSH_USER }}
+          key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd "${{ vars.OCI_APP_PATH }}"
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose build --pull
+            docker compose up -d --remove-orphans
+            docker image prune -f

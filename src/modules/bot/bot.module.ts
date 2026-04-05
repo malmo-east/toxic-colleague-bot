@@ -9,9 +9,13 @@ import botConfig from './config/bot.config';
     imports: [
         TelegrafModule.forRootAsync({
             imports: [ConfigModule.forFeature(botConfig)],
-            useFactory: async (configService: ConfigService) => {
+            useFactory: (configService: ConfigService) => {
+                const skipLaunch =
+                    configService.get<string>('TELEGRAM_SKIP_LAUNCH') === 'true';
+
                 return {
                     token: configService.get<string>('bot.token') as string,
+                    launchOptions: skipLaunch ? false : undefined,
                 };
             },
             inject: [ConfigService],

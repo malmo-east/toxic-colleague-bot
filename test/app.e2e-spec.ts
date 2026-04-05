@@ -1,6 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { DEFAULT_BOT_NAME } from 'nestjs-telegraf';
 import request from 'supertest';
+import { Telegraf } from 'telegraf';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 
@@ -24,6 +26,8 @@ describe('AppController (e2e)', () => {
   });
 
   afterEach(async () => {
+    const bot = app.get<Telegraf>(DEFAULT_BOT_NAME);
+    jest.spyOn(bot, 'stop').mockImplementation(() => {});
     await app.close();
   });
 });

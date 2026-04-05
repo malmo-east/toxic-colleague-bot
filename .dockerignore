@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.git
+.github
+.idea
+.vscode
+.env
+.env.*
+!.env.example
+*.log
+docs
+test
+*.spec.ts
+*.e2e-spec.ts
+jest*.json
