@@ -4,19 +4,19 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { BotModule } from './modules/bot/bot.module';
 import botConfig from './modules/bot/config/bot.config';
-import { RedisModule, redisConfig } from './infra/redis';
+import { MongoModule, mongoConfig } from './infra/mongo';
 
 @Module({
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
-            load: [botConfig, redisConfig],
+            load: [botConfig, mongoConfig],
             envFilePath: ['.env'],
         }),
-        RedisModule,
+        MongoModule,
         BotModule,
     ],
     controllers: [AppController],
     providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}
